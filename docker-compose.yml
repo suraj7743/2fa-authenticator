@@ -1,0 +1,60 @@
+services:
+  # app:
+  #   container_name: baato-2fa-app
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   ports:
+  #     - '3001:3001'
+  #   env_file:
+  #     - .env
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
+  #   networks:
+  #     - baato-2fa
+
+  db:
+    image: postgres:13
+    container_name: 2fa_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: 2fa_db
+    ports:
+      - '6667:5432'
+    volumes:
+      - 2fa_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d 2fa_db']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks:
+      - baato-2fa
+
+  redis:
+    image: redis:7
+    container_name: bullmq-redis
+    ports:
+      - '6666:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli ping | grep PONG']
+      interval: 1s
+      timeout: 3s
+      retries: 5
+
+    networks:
+      - baato-2fa
+
+volumes:
+  redis_data:
+  2fa_pgdata:
+
+networks:
+  baato-2fa:
+    driver: bridge

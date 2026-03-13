@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model TwoFactorCredential {
+  id              String   @id @default(cuid())
+  serviceKey      String   @map("service_key")
+  subjectType     String   @map("subject_type")
+  subjectId       String   @map("subject_id")
+  method          String   @default("totp")
+  isEnabled       Boolean  @default(false) @map("is_enabled")
+  secretEncrypted String?  @map("secret_encrypted")
+  enabledAt       DateTime? @map("enabled_at")
+  disabledAt      DateTime? @map("disabled_at")
+  lastVerifiedAt  DateTime? @map("last_verified_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  recoveryCodes   TwoFactorRecoveryCode[]
+
+  @@unique([serviceKey, subjectType, subjectId], map: "uq_2fa_credential_subject")
+  @@map("two_factor_credentials")
+}
+
+model TwoFactorRecoveryCode {
+  id           String   @id @default(cuid())
+  credentialId String   @map("credential_id")
+  codeHash     String   @map("code_hash")
+  usedAt       DateTime? @map("used_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  credential   TwoFactorCredential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+
+  @@index([credentialId], map: "idx_2fa_recovery_credential_id")
+  @@map("two_factor_recovery_codes")
+}

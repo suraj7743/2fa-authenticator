@@ -1,0 +1,2 @@
+export const TWO_FACTOR_METHOD_TOTP = 'totp';
+export const TWO_FACTOR_DEFAULT_SETUP_TTL_SECONDS = 900;
